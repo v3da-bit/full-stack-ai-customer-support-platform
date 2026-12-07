@@ -1,0 +1,25 @@
+{
+  "name": "@ai-support/types",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shared TypeScript type definitions — AI Support Platform",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch",
+    "clean": "rm -rf dist *.tsbuildinfo",
+    "type-check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@ai-support/tsconfig": "workspace:*",
+    "typescript": "^5.7.2"
+  }
+}

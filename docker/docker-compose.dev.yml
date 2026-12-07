@@ -1,0 +1,135 @@
+# =============================================================================
+# AI Customer Support Platform — Development Docker Compose
+# =============================================================================
+#
+# SERVICES:
+#   postgres   — Primary database (PostgreSQL 16)
+#   redis      — Session store + job queue + caching
+#   chroma     — Local vector database for RAG (replaces Pinecone in dev)
+#   mailhog    — Local SMTP server to catch emails (no real emails sent in dev)
+#
+# USAGE:
+#   pnpm docker:up     → Start all services in background
+#   pnpm docker:down   → Stop all services
+#   pnpm docker:logs   → Follow logs
+#   pnpm docker:reset  → Wipe all data and restart fresh
+#
+# NOTE: Never run this compose file in production.
+# =============================================================================
+
+services:
+  # ─────────────────────────────────────────────────────────────────────────
+  # PostgreSQL 16
+  # ─────────────────────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: ai-support-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ai_support}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ai_support_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-ai_support_db}
+      # Performance tuning for development
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256"
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-scripts/postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test:
+        ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ai_support} -d ${POSTGRES_DB:-ai_support_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - ai-support-network
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # Redis 7 — caching, session storage, BullMQ job queues
+  # ─────────────────────────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: ai-support-redis
+    restart: unless-stopped
+    command: >
+      redis-server
+      --requirepass ${REDIS_PASSWORD:-redis_dev_password}
+      --maxmemory 256mb
+      --maxmemory-policy noeviction
+      --appendonly yes
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-redis_dev_password}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ai-support-network
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # ChromaDB — Local vector store for RAG development
+  # The local vector service is only exposed on loopback.
+  # ─────────────────────────────────────────────────────────────────────────
+  chroma:
+    image: chromadb/chroma:1.0.0
+    container_name: ai-support-chroma
+    restart: unless-stopped
+    environment:
+      - ANONYMIZED_TELEMETRY=False
+      - CHROMA_PERSIST_PATH=/chroma/chroma
+    ports:
+      - "127.0.0.1:${CHROMA_PORT:-8000}:8000"
+    volumes:
+      - chroma_data:/chroma/chroma
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "bash",
+          "-c",
+          "exec 3<>/dev/tcp/127.0.0.1/8000; printf 'GET /api/v2/heartbeat HTTP/1.0\r\n\r\n' >&3; head -1 <&3 | grep -q '200 OK'",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
+    networks:
+      - ai-support-network
+
+  # ─────────────────────────────────────────────────────────────────────────
+  # MailHog — Local SMTP + Web UI for catching dev emails
+  # Access web UI at: http://localhost:8025
+  # ─────────────────────────────────────────────────────────────────────────
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: ai-support-mailhog
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${MAILHOG_SMTP_PORT:-1025}:1025" # SMTP
+      - "127.0.0.1:${MAILHOG_UI_PORT:-8025}:8025" # Web UI
+    networks:
+      - ai-support-network
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Named Volumes — data persists across container restarts
+# ─────────────────────────────────────────────────────────────────────────────
+volumes:
+  postgres_data:
+    name: ai-support-postgres-data
+  redis_data:
+    name: ai-support-redis-data
+  chroma_data:
+    name: ai-support-chroma-data
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Network — services communicate on this isolated bridge network
+# ─────────────────────────────────────────────────────────────────────────────
+networks:
+  ai-support-network:
+    name: ai-support-network
+    driver: bridge

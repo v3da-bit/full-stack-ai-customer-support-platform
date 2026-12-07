@@ -1,0 +1,356 @@
+// =============================================================================
+// Prisma Schema — AI Customer Support Platform (Production Multi-Tenant)
+// =============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Enums
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum Role {
+  CUSTOMER
+  AGENT
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum DocumentStatus {
+  PENDING
+  PROCESSING
+  INDEXED
+  FAILED
+}
+
+enum DocumentType {
+  PDF
+  DOCX
+  TXT
+  MARKDOWN
+  CSV
+  URL
+}
+
+enum TicketStatus {
+  OPEN
+  PENDING
+  ASSIGNED
+  WAITING_CUSTOMER
+  RESOLVED
+  CLOSED
+}
+
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+  CRITICAL
+}
+
+enum MessageSender {
+  CUSTOMER
+  AI_AGENT
+  SUPPORT_AGENT
+  SYSTEM
+}
+
+enum AuditAction {
+  USER_LOGIN
+  USER_REGISTER
+  PASSWORD_CHANGE
+  DOCUMENT_UPLOADED
+  DOCUMENT_DELETED
+  TICKET_CREATED
+  TICKET_ASSIGNED
+  TICKET_RESOLVED
+  AI_SETTINGS_UPDATED
+  API_KEY_CREATED
+  API_KEY_REVOKED
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Core Multi-Tenant & Auth Models
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Organization {
+  id          String   @id @default(uuid())
+  name        String
+  slug        String   @unique
+  logoUrl     String?
+  plan        String   @default("FREE")
+  maxDocs     Int      @default(50)
+  maxAgents   Int      @default(5)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+
+  users       User[]
+  documents   Document[]
+  chats       Chat[]
+  tickets     Ticket[]
+  aiSettings  AiSetting?
+  apiKeys     ApiKey[]
+  auditLogs   AuditLog[]
+
+  @@map("organizations")
+}
+
+model User {
+  id                String        @id @default(uuid())
+  organizationId    String
+  email             String        @unique
+  passwordHash      String
+  firstName         String
+  lastName          String
+  avatarUrl         String?
+  role              Role          @default(CUSTOMER)
+  isEmailVerified   Boolean       @default(false)
+  isActive          Boolean       @default(true)
+  verificationToken String?
+  resetToken        String?
+  resetTokenExpiry  DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  deletedAt         DateTime?
+
+  organization      Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  sessions          Session[]
+  chats             Chat[]
+  assignedTickets   Ticket[]      @relation("AssignedAgent")
+  createdTickets    Ticket[]      @relation("TicketCustomer")
+  ticketMessages    TicketMessage[]
+  notifications     Notification[]
+  auditLogs         AuditLog[]
+
+  @@index([organizationId])
+  @@index([email])
+  @@map("users")
+}
+
+model Session {
+  id           String   @id @default(uuid())
+  userId       String
+  refreshToken String   @unique
+  userAgent    String?
+  ipAddress    String?
+  isRevoked    Boolean  @default(false)
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([refreshToken])
+  @@map("sessions")
+}
+
+model ApiKey {
+  id             String       @id @default(uuid())
+  organizationId String
+  name           String
+  keyHash        String       @unique
+  prefix         String
+  lastUsedAt     DateTime?
+  expiresAt      DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@map("api_keys")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Knowledge Base & RAG Vector Models
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Document {
+  id             String         @id @default(uuid())
+  organizationId String
+  title          String
+  fileKey        String
+  fileSize       Int
+  mimeType       String
+  type           DocumentType
+  status         DocumentStatus @default(PENDING)
+  errorMessage   String?
+  chunkCount     Int            @default(0)
+  metadata       Json?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  chunks         DocumentChunk[]
+
+  @@index([organizationId])
+  @@index([status])
+  @@map("documents")
+}
+
+model DocumentChunk {
+  id         String   @id @default(uuid())
+  documentId String
+  chunkIndex Int
+  content    String   @db.Text
+  tokenCount Int
+  vectorId   String?  // References ChromaDB / Pinecone vector ID
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId])
+  @@map("document_chunks")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// AI Chat & Conversations
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Chat {
+  id             String   @id @default(uuid())
+  organizationId String
+  userId         String
+  title          String   @default("New Conversation")
+  isEscalated    Boolean  @default(false)
+  ticketId       String?  @unique
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages       Message[]
+  ticket         Ticket?      @relation(fields: [ticketId], references: [id])
+
+  @@index([organizationId])
+  @@index([userId])
+  @@map("chats")
+}
+
+model Message {
+  id         String        @id @default(uuid())
+  chatId     String
+  sender     MessageSender
+  content    String        @db.Text
+  confidence Float?
+  sources    Json?         // Source document citations
+  metadata   Json?
+  createdAt  DateTime      @default(now())
+
+  chat       Chat          @relation(fields: [chatId], references: [id], onDelete: Cascade)
+
+  @@index([chatId])
+  @@map("messages")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Support Ticket System
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Ticket {
+  id             String         @id @default(uuid())
+  organizationId String
+  ticketNumber   Int            @default(autoincrement())
+  title          String
+  description    String         @db.Text
+  status         TicketStatus   @default(OPEN)
+  priority       TicketPriority @default(MEDIUM)
+  customerId     String
+  assignedAgentId String?
+  slaDueDate     DateTime?
+  resolvedAt     DateTime?
+  closedAt       DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  customer       User           @relation("TicketCustomer", fields: [customerId], references: [id], onDelete: Cascade)
+  assignedAgent  User?          @relation("AssignedAgent", fields: [assignedAgentId], references: [id])
+  chat           Chat?
+  messages       TicketMessage[]
+
+  @@index([organizationId])
+  @@index([customerId])
+  @@index([assignedAgentId])
+  @@index([status])
+  @@map("tickets")
+}
+
+model TicketMessage {
+  id         String   @id @default(uuid())
+  ticketId   String
+  senderId   String
+  content    String   @db.Text
+  isInternal Boolean  @default(false) // Private notes for support agents
+  createdAt  DateTime @default(now())
+
+  ticket     Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  sender     User     @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId])
+  @@map("ticket_messages")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Configuration, Audit & Notifications
+// ─────────────────────────────────────────────────────────────────────────────
+
+model AiSetting {
+  id                  String       @id @default(uuid())
+  organizationId      String       @unique
+  provider            String       @default("openai")
+  model               String       @default("gpt-4o-mini")
+  temperature         Float        @default(0.1)
+  maxTokens           Int          @default(2048)
+  confidenceThreshold Float        @default(0.7)
+  systemPrompt        String       @db.Text
+  enableEscalation    Boolean      @default(true)
+  updatedAt           DateTime     @updatedAt
+
+  organization        Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@map("ai_settings")
+}
+
+model AuditLog {
+  id             String       @id @default(uuid())
+  organizationId String
+  userId         String?
+  action         AuditAction
+  details        Json?
+  ipAddress      String?
+  userAgent      String?
+  createdAt      DateTime     @default(now())
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  title     String
+  message   String
+  isRead    Boolean  @default(false)
+  link      String?
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("notifications")
+}
