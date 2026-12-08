@@ -4,6 +4,7 @@ import { z } from "zod";
 import { prisma } from "../config/database.js";
 import { AppError } from "../utils/errors.js";
 import { logger } from "../config/logger.js";
+import { asksForManager } from "../utils/handoff.js";
 
 const answerSchema = z.object({
   answer: z.string().min(1),
@@ -36,7 +37,9 @@ export class ChatService {
     const settings = await prisma.aiSetting.findUnique({
       where: { organizationId: data.organizationId },
     });
-    const explicit = /\b(human|agent|representative)\b/i.test(data.userMessage);
+    const explicit =
+      /\b(human|agent|representative)\b/i.test(data.userMessage) ||
+      asksForManager(data.userMessage);
     const greeting = /^(hi|hello|hey)[!.\s]*$/i.test(data.userMessage);
     let responseText =
       "I don't have enough verified information to answer. A support agent can help.";
