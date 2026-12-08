@@ -18,6 +18,7 @@ import {
   Ticket,
   X,
 } from "lucide-react";
+import { ThemeToggle } from "./theme-toggle";
 import { useAuthStore } from "../lib/store";
 export function Navigation(): React.ReactElement {
   const { user, ready, restore, logout } = useAuthStore();
@@ -139,7 +140,7 @@ export function Navigation(): React.ReactElement {
         ref={sidebar}
         id="app-navigation"
         aria-label="Main navigation"
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-slate-200 bg-white transition-transform lg:visible lg:translate-x-0 ${open ? "visible translate-x-0" : "invisible -translate-x-full"}`}
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-slate-200 bg-white transition-transform lg:visible lg:translate-x-0 dark:border-slate-700 dark:bg-slate-900 ${open ? "visible translate-x-0" : "invisible -translate-x-full"}`}
       >
         <div className="flex h-20 items-center justify-between px-6">
           <Link
@@ -153,8 +154,8 @@ export function Navigation(): React.ReactElement {
               <Sparkles size={19} />
             </span>
             <span className="text-xl font-bold tracking-tight">
-              nexus<span className="text-teal-700">ai</span>
-              <span className="mt-0.5 block text-[10px] font-medium uppercase tracking-[.2em] text-slate-500">
+              nexus<span className="text-teal-700 dark:text-teal-300">ai</span>
+              <span className="mt-0.5 block text-[10px] font-medium uppercase tracking-[.2em] text-slate-500 dark:text-slate-400">
                 Customer support
               </span>
             </span>
@@ -169,15 +170,15 @@ export function Navigation(): React.ReactElement {
             <X size={20} />
           </button>
         </div>
-        <div className="mx-4 mb-6 flex items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
-          <span className="flex h-8 w-8 items-center justify-center rounded-md border bg-white text-xs font-bold text-teal-700">
+        <div className="mx-4 mb-6 flex items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800">
+          <span className="flex h-8 w-8 items-center justify-center rounded-md border bg-white text-xs font-bold text-teal-700 dark:bg-slate-900 dark:text-teal-300">
             {user?.firstName.slice(0, 1) ?? "N"}
           </span>
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold">
               {user ? `${user.firstName}'s workspace` : "Your support workspace"}
             </p>
-            <p className="text-xs capitalize text-slate-500">
+            <p className="text-xs capitalize text-slate-500 dark:text-slate-400">
               {!ready
                 ? "Loading workspace…"
                 : (user?.role.toLowerCase().replaceAll("_", " ") ?? "Let's get started")}
@@ -194,7 +195,7 @@ export function Navigation(): React.ReactElement {
                 setOpen(false);
               }}
               aria-current={pathname === href ? "page" : undefined}
-              className={`flex items-center gap-3 rounded-lg px-3 py-3 text-[13px] font-medium ${pathname === href ? "bg-teal-50 text-teal-800" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"}`}
+              className={`flex items-center gap-3 rounded-lg px-3 py-3 text-[13px] font-medium ${pathname === href ? "bg-teal-50 text-teal-800 dark:bg-teal-950 dark:text-teal-300" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-50"}`}
             >
               <Icon size={18} />
               {label}
@@ -204,15 +205,15 @@ export function Navigation(): React.ReactElement {
             </Link>
           ))}
         </nav>
-        <div className="m-4 rounded-xl bg-slate-50 p-4">
-          <LifeBuoy size={21} className="mb-3 text-slate-500" />
+        <div className="m-4 rounded-xl bg-slate-50 p-4 dark:bg-slate-800">
+          <LifeBuoy size={21} className="mb-3 text-slate-500 dark:text-slate-400" />
           <p className="text-sm font-semibold">A little help goes a long way.</p>
-          <p className="mb-3 mt-1 text-xs leading-5 text-slate-500">
+          <p className="mb-3 mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
             Find an answer or connect with your support team.
           </p>
           <Link
             href="/chat"
-            className="flex items-center gap-2 text-xs font-semibold text-teal-700"
+            className="flex items-center gap-2 text-xs font-semibold text-teal-700 dark:text-teal-300"
             onClick={() => {
               setOpen(false);
             }}
@@ -220,15 +221,18 @@ export function Navigation(): React.ReactElement {
             Start a conversation <ArrowUpRight size={14} />
           </Link>
         </div>
-        <div className="border-t border-slate-100 p-4">
+        <div className="border-t border-slate-100 p-4 dark:border-slate-800">
           {!ready ? (
-            <div role="status" className="flex h-10 items-center gap-3 text-xs text-slate-500">
+            <div
+              role="status"
+              className="flex h-10 items-center gap-3 text-xs text-slate-500 dark:text-slate-400"
+            >
               <Loader2 size={16} className="animate-spin" aria-hidden="true" />
               Restoring your session…
             </div>
           ) : user ? (
             <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-100 text-xs font-semibold text-amber-800">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-100 text-xs font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
                 {user.firstName[0]}
                 {user.lastName[0]}
               </span>
@@ -236,7 +240,9 @@ export function Navigation(): React.ReactElement {
                 <p className="truncate text-xs font-semibold">
                   {user.firstName} {user.lastName}
                 </p>
-                <p className="truncate text-[11px] text-slate-500">{user.email}</p>
+                <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                  {user.email}
+                </p>
               </div>
               <button
                 aria-label={`Sign out (${user.firstName})`}
@@ -256,13 +262,13 @@ export function Navigation(): React.ReactElement {
             </Link>
           )}
           {error && (
-            <p role="alert" className="mt-2 text-xs text-red-600">
+            <p role="alert" className="mt-2 text-xs text-red-600 dark:text-red-300">
               {error}
             </p>
           )}
         </div>
       </aside>
-      <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between gap-3 border-b border-slate-200/80 bg-white/95 px-4 backdrop-blur-md sm:px-8 lg:ml-64">
+      <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between gap-3 border-b border-slate-200/80 bg-white/95 px-4 backdrop-blur-md sm:px-8 lg:ml-64 dark:border-slate-700/80 dark:bg-slate-900/95">
         <div className="flex min-w-0 items-center gap-3">
           <button
             ref={menuButton}
@@ -276,21 +282,24 @@ export function Navigation(): React.ReactElement {
           >
             <Menu size={21} />
           </button>
-          <span className="hidden text-sm text-slate-500 sm:inline">Workspace</span>
+          <span className="hidden text-sm text-slate-500 sm:inline dark:text-slate-400">
+            Workspace
+          </span>
           <ChevronRight size={14} className="hidden text-slate-300 sm:block" />
           <span className="truncate text-sm font-medium">{current}</span>
         </div>
         <div className="flex items-center gap-3">
+          <ThemeToggle />
           {user && (
             <Link href="/notifications" className="btn-ghost px-2" aria-label="View notifications">
               <Bell size={19} />
             </Link>
           )}
-          <span className="hidden h-5 w-px bg-slate-200 sm:block" />
-          <span className="hidden text-xs text-slate-500 sm:block">
+          <span className="hidden h-5 w-px bg-slate-200 sm:block dark:bg-slate-700" />
+          <span className="hidden text-xs text-slate-500 sm:block dark:text-slate-400">
             Thoughtful support. Powered by AI.
           </span>
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-teal-50 text-xs font-bold text-teal-700">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-teal-50 text-xs font-bold text-teal-700 dark:bg-teal-950 dark:text-teal-300">
             {user?.firstName[0] ?? "N"}
           </span>
         </div>

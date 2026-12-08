@@ -140,7 +140,7 @@ export default function KnowledgePage(): React.ReactElement {
       {success && (
         <div
           role="status"
-          className="flex items-center gap-2 rounded-lg border border-teal-200 bg-teal-50 p-3 text-sm text-teal-800"
+          className="flex items-center gap-2 rounded-lg border border-teal-200 bg-teal-50 p-3 text-sm text-teal-800 dark:border-teal-800 dark:bg-teal-950 dark:text-teal-300"
         >
           <CheckCircle2 size={17} />
           {success}
@@ -166,7 +166,7 @@ export default function KnowledgePage(): React.ReactElement {
             </span>
             <div>
               <p className="text-2xl font-semibold">{loading ? "—" : value}</p>
-              <p className="mt-1 text-xs text-slate-500">{label}</p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{label}</p>
             </div>
           </div>
         ))}
@@ -181,16 +181,16 @@ export default function KnowledgePage(): React.ReactElement {
         <div className="panel-heading">
           <div>
             <h2 className="text-sm font-semibold">Build your source of truth</h2>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
               Add guides, policies, FAQs, or a public web page.
             </p>
           </div>
-          <div className="flex rounded-lg bg-slate-100 p-1">
+          <div className="flex rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
             <button
               type="button"
               disabled={busy}
               aria-pressed={mode === "file"}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium ${mode === "file" ? "bg-white text-slate-800 shadow-sm" : "text-slate-500"}`}
+              className={`rounded-md px-3 py-1.5 text-xs font-medium ${mode === "file" ? "bg-white text-slate-800 shadow-sm dark:bg-slate-900 dark:text-slate-100" : "text-slate-500 dark:text-slate-400"}`}
               onClick={() => {
                 setMode("file");
               }}
@@ -201,7 +201,7 @@ export default function KnowledgePage(): React.ReactElement {
               type="button"
               disabled={busy}
               aria-pressed={mode === "url"}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium ${mode === "url" ? "bg-white text-slate-800 shadow-sm" : "text-slate-500"}`}
+              className={`rounded-md px-3 py-1.5 text-xs font-medium ${mode === "url" ? "bg-white text-slate-800 shadow-sm dark:bg-slate-900 dark:text-slate-100" : "text-slate-500 dark:text-slate-400"}`}
               onClick={() => {
                 setMode("url");
               }}
@@ -212,14 +212,14 @@ export default function KnowledgePage(): React.ReactElement {
         </div>
         <div className="p-5">
           {mode === "file" ? (
-            <label className="flex cursor-pointer flex-col items-center rounded-xl border border-dashed border-slate-300 bg-slate-50/50 p-8 text-center transition focus-within:ring-2 focus-within:ring-teal-500 hover:border-teal-500 hover:bg-teal-50/30">
-              <span className="mb-3 rounded-xl border border-slate-200 bg-white p-3 text-teal-700 shadow-sm">
+            <label className="flex cursor-pointer flex-col items-center rounded-xl border border-dashed border-slate-300 bg-slate-50/50 p-8 text-center transition focus-within:ring-2 focus-within:ring-teal-500 hover:border-teal-500 hover:bg-teal-50/30 dark:border-slate-600 dark:bg-slate-800/50 dark:hover:bg-teal-950/30">
+              <span className="mb-3 rounded-xl border border-slate-200 bg-white p-3 text-teal-700 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-teal-300">
                 <UploadCloud size={24} />
               </span>
               <span className="text-sm font-medium">
                 {file ? file.name : "Choose a file to add to your knowledge base"}
               </span>
-              <span className="mt-2 text-xs text-slate-500">
+              <span className="mt-2 text-xs text-slate-500 dark:text-slate-400">
                 PDF, DOCX, TXT, Markdown, or CSV · Up to 50 MB
               </span>
               <input
@@ -265,7 +265,7 @@ export default function KnowledgePage(): React.ReactElement {
             </label>
           )}
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-            <p className="max-w-sm text-xs leading-5 text-slate-500">
+            <p className="max-w-sm text-xs leading-5 text-slate-500 dark:text-slate-400">
               Scanned PDFs need searchable text before uploading. Sources become available after
               indexing.
             </p>
@@ -298,14 +298,14 @@ export default function KnowledgePage(): React.ReactElement {
         <div className="panel-heading">
           <h2 className="text-sm font-semibold">
             Your sources{" "}
-            <span className="ml-2 rounded-md bg-slate-100 px-2 py-0.5 text-xs text-slate-500">
+            <span className="ml-2 rounded-md bg-slate-100 px-2 py-0.5 text-xs text-slate-500 dark:bg-slate-800 dark:text-slate-400">
               {documents.length}
             </span>
           </h2>
           <div className="relative w-full sm:w-64">
             <Search
               size={15}
-              className="pointer-events-none absolute left-3 top-3 text-slate-500"
+              className="pointer-events-none absolute left-3 top-3 text-slate-500 dark:text-slate-400"
             />
             <input
               aria-label="Search documents"
@@ -333,14 +333,16 @@ export default function KnowledgePage(): React.ReactElement {
         ) : (
           filtered.map((doc) => (
             <article key={doc.id} className="record-row">
-              <span className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-slate-500">
+              <span className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
                 <FileText size={19} />
               </span>
               <div className="min-w-0 flex-1">
                 <h3 className="break-words text-sm font-medium">{doc.title}</h3>
-                <p className="mt-1 text-xs text-slate-500">{doc.chunkCount} searchable sections</p>
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                  {doc.chunkCount} searchable sections
+                </p>
                 {doc.errorMessage && (
-                  <p className="mt-2 break-words text-xs leading-5 text-red-600">
+                  <p className="mt-2 break-words text-xs leading-5 text-red-600 dark:text-red-300">
                     {doc.errorMessage}
                   </p>
                 )}
@@ -360,7 +362,7 @@ export default function KnowledgePage(): React.ReactElement {
                   </button>
                 )}
                 <button
-                  className="btn-ghost px-2 hover:bg-red-50 hover:text-red-600"
+                  className="btn-ghost px-2 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950 dark:hover:text-red-300"
                   title="Delete source"
                   aria-label={`Delete ${doc.title}`}
                   disabled={busy || ["PENDING", "PROCESSING"].includes(doc.status)}
@@ -381,13 +383,13 @@ export default function KnowledgePage(): React.ReactElement {
           setRemoving(null);
         }}
         aria-labelledby="delete-source-title"
-        className="w-[calc(100%-2rem)] max-w-md rounded-2xl border border-slate-200 p-6 text-slate-800 shadow-2xl backdrop:bg-slate-900/30"
+        className="w-[calc(100%-2rem)] max-w-md rounded-2xl border border-slate-200 p-6 text-slate-800 shadow-2xl backdrop:bg-slate-900/30 dark:border-slate-700 dark:text-slate-100"
       >
         <ErrorMessage error={error} />
         <h2 id="delete-source-title" className="text-lg font-semibold">
           Delete this source?
         </h2>
-        <p className="my-4 break-words text-sm leading-6 text-slate-500">
+        <p className="my-4 break-words text-sm leading-6 text-slate-500 dark:text-slate-400">
           {removing?.title} will be removed from your knowledge base. Your assistant will no longer
           use it for answers.
         </p>

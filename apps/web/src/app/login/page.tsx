@@ -52,7 +52,7 @@ export default function LoginPage(): React.ReactElement {
         <h1 className="text-2xl font-semibold tracking-tight">
           {isRegister ? "A fresh start for your team" : "Welcome back"}
         </h1>
-        <p className="mb-6 mt-2 text-sm leading-6 text-slate-500">
+        <p className="mb-6 mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">
           {isRegister
             ? "Create a workspace and make great support a team effort."
             : "Sign in to pick up where you left off."}
@@ -129,7 +129,7 @@ export default function LoginPage(): React.ReactElement {
                 {!isRegister && (
                   <Link
                     href="/reset-password"
-                    className="text-xs font-medium text-teal-700 hover:underline"
+                    className="text-xs font-medium text-teal-700 hover:underline dark:text-teal-300"
                   >
                     Forgot password?
                   </Link>
@@ -154,7 +154,7 @@ export default function LoginPage(): React.ReactElement {
                   type="button"
                   aria-label={visible ? "Hide password" : "Show password"}
                   aria-pressed={visible}
-                  className="absolute right-2 top-1.5 rounded p-1.5 text-slate-500 hover:text-slate-600"
+                  className="absolute right-2 top-1.5 rounded p-1.5 text-slate-500 hover:text-slate-600 dark:text-slate-400 dark:hover:text-slate-300"
                   onClick={() => {
                     setVisible(!visible);
                   }}
@@ -170,7 +170,7 @@ export default function LoginPage(): React.ReactElement {
             </button>
           </fieldset>
         </form>
-        <div className="mt-6 border-t border-slate-100 pt-5 text-center text-xs text-slate-500">
+        <div className="mt-6 border-t border-slate-100 pt-5 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
           {isRegister ? "Already have an account? " : "New to NexusAI? "}
           <button
             disabled={loading}
@@ -178,7 +178,7 @@ export default function LoginPage(): React.ReactElement {
               setIsRegister(!isRegister);
               setError("");
             }}
-            className="font-semibold text-teal-700 hover:underline"
+            className="font-semibold text-teal-700 hover:underline dark:text-teal-300"
           >
             {isRegister ? "Sign in" : "Create a workspace"}
           </button>

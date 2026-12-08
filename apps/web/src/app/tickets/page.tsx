@@ -235,7 +235,7 @@ export default function TicketsPage(): React.ReactElement {
         <div className="panel-heading">
           <div className="flex flex-wrap items-center gap-3">
             <h2 className="text-sm font-semibold">Your support queue</h2>
-            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-500">
+            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-500 dark:bg-slate-800 dark:text-slate-400">
               {tickets.length}
             </span>
           </div>
@@ -243,7 +243,7 @@ export default function TicketsPage(): React.ReactElement {
             <div className="relative min-w-0 flex-1 sm:w-48">
               <Search
                 size={14}
-                className="pointer-events-none absolute left-3 top-3 text-slate-500"
+                className="pointer-events-none absolute left-3 top-3 text-slate-500 dark:text-slate-400"
               />
               <input
                 aria-label="Search tickets"
@@ -289,7 +289,7 @@ export default function TicketsPage(): React.ReactElement {
         </div>
         <div className={"grid lg:grid-cols-[minmax(250px,0.85fr)_minmax(0,1.5fr)]"}>
           <div
-            className={`max-h-[730px] overflow-y-auto lg:border-r lg:border-slate-200 ${selected ? "hidden lg:block" : ""}`}
+            className={`max-h-[730px] overflow-y-auto lg:border-r lg:border-slate-200 dark:border-slate-700 ${selected ? "hidden lg:block" : ""}`}
           >
             {loading ? (
               <LoadingState label="Loading tickets…" />
@@ -306,7 +306,7 @@ export default function TicketsPage(): React.ReactElement {
             ) : (
               visibleTickets.map((t) => (
                 <button
-                  className={`w-full border-b border-slate-100 p-5 text-left transition last:border-0 ${selected?.id === t.id ? "border-l-[3px] border-l-teal-600 bg-teal-50/50" : "hover:bg-slate-50"}`}
+                  className={`w-full border-b border-slate-100 p-5 text-left transition last:border-0 dark:border-slate-800 ${selected?.id === t.id ? "border-l-[3px] border-l-teal-600 bg-teal-50/50 dark:bg-teal-950/50" : "hover:bg-slate-50 dark:hover:bg-slate-800"}`}
                   key={t.id}
                   disabled={busy}
                   onClick={() => {
@@ -314,13 +314,15 @@ export default function TicketsPage(): React.ReactElement {
                   }}
                 >
                   <div className="mb-3 flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] text-slate-500">#{t.ticketNumber}</span>
+                    <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                      #{t.ticketNumber}
+                    </span>
                     <StatusBadge status={t.status} />
                   </div>
                   <p className="break-words text-sm font-medium leading-6">{t.title}</p>
-                  <div className="mt-3 flex items-center gap-2 text-[11px] capitalize text-slate-500">
+                  <div className="mt-3 flex items-center gap-2 text-[11px] capitalize text-slate-500 dark:text-slate-400">
                     <span
-                      className={`h-1.5 w-1.5 rounded-full ${["CRITICAL", "URGENT", "HIGH"].includes(t.priority) ? "bg-amber-500" : "bg-slate-300"}`}
+                      className={`h-1.5 w-1.5 rounded-full ${["CRITICAL", "URGENT", "HIGH"].includes(t.priority) ? "bg-amber-500" : "bg-slate-300 dark:bg-slate-600"}`}
                     />
                     {t.priority.toLowerCase()} priority
                   </div>
@@ -330,7 +332,7 @@ export default function TicketsPage(): React.ReactElement {
           </div>
           {selected ? (
             <section className="min-w-0">
-              <div className="border-b border-slate-100 p-5">
+              <div className="border-b border-slate-100 p-5 dark:border-slate-800">
                 <button
                   className="btn-ghost mb-3 pl-0 lg:hidden"
                   onClick={() => {
@@ -341,13 +343,15 @@ export default function TicketsPage(): React.ReactElement {
                   Back to tickets
                 </button>
                 <div className="mb-3 flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-xs text-slate-500">#{selected.ticketNumber}</span>
+                  <span className="font-mono text-xs text-slate-500 dark:text-slate-400">
+                    #{selected.ticketNumber}
+                  </span>
                   <StatusBadge status={selected.status} />
                   <StatusBadge status={selected.priority} />
                 </div>
                 <h2 className="break-words text-lg font-semibold leading-7">{selected.title}</h2>
                 {selected.slaDueDate && (
-                  <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-500">
+                  <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
                     <Clock3 size={13} />
                     Response due {new Date(selected.slaDueDate).toLocaleString()}
                   </p>
@@ -397,34 +401,36 @@ export default function TicketsPage(): React.ReactElement {
               <div className="max-h-96 space-y-5 overflow-y-auto p-5">
                 <div>
                   <p className="eyebrow mb-2">Original request</p>
-                  <p className="whitespace-pre-wrap break-words text-sm leading-7 text-slate-600">
+                  <p className="whitespace-pre-wrap break-words text-sm leading-7 text-slate-600 dark:text-slate-300">
                     {selected.description}
                   </p>
                 </div>
                 {selected.messages?.map((m) => (
                   <article
                     key={m.id}
-                    className={`rounded-xl border p-4 ${m.isInternal ? "border-amber-100 bg-amber-50/60" : "border-slate-100 bg-slate-50"}`}
+                    className={`rounded-xl border p-4 ${m.isInternal ? "border-amber-100 bg-amber-50/60 dark:border-amber-800 dark:bg-amber-950/60" : "border-slate-100 bg-slate-50 dark:border-slate-800 dark:bg-slate-800"}`}
                   >
                     <div className="mb-2 flex flex-wrap items-center gap-2">
-                      <span className="flex h-6 w-6 items-center justify-center rounded-full border bg-white text-[10px] font-medium">
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full border bg-white text-[10px] font-medium dark:bg-slate-900">
                         {m.sender.firstName[0]}
                       </span>
                       <p className="text-xs font-semibold">
                         {m.sender.firstName} {m.sender.lastName}
                       </p>
                       {m.isInternal && (
-                        <span className="text-[10px] text-amber-700">Internal note</span>
+                        <span className="text-[10px] text-amber-700 dark:text-amber-300">
+                          Internal note
+                        </span>
                       )}
                     </div>
-                    <p className="whitespace-pre-wrap break-words text-sm leading-6 text-slate-600">
+                    <p className="whitespace-pre-wrap break-words text-sm leading-6 text-slate-600 dark:text-slate-300">
                       {m.content}
                     </p>
                   </article>
                 ))}
               </div>
               <form
-                className="space-y-3 border-t border-slate-100 p-5"
+                className="space-y-3 border-t border-slate-100 p-5 dark:border-slate-800"
                 onSubmit={(e) => {
                   e.preventDefault();
                   void perform(async () => {
@@ -453,7 +459,7 @@ export default function TicketsPage(): React.ReactElement {
                 </label>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   {staff ? (
-                    <label className="flex items-center gap-2 text-xs text-slate-500">
+                    <label className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
                       <input
                         type="checkbox"
                         checked={internal}
@@ -464,7 +470,9 @@ export default function TicketsPage(): React.ReactElement {
                       Internal note (staff only)
                     </label>
                   ) : (
-                    <span className="text-xs text-slate-500">Your team will see your reply.</span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400">
+                      Your team will see your reply.
+                    </span>
                   )}
                   <button
                     disabled={busy || selected.status === "CLOSED" || !reply.trim()}
@@ -477,15 +485,15 @@ export default function TicketsPage(): React.ReactElement {
               </form>
             </section>
           ) : (
-            <div className="hidden min-h-[480px] items-center justify-center bg-slate-50/30 p-8 lg:flex">
+            <div className="hidden min-h-[480px] items-center justify-center bg-slate-50/30 p-8 lg:flex dark:bg-slate-800/30">
               <div className="text-center">
-                <span className="mb-4 inline-flex rounded-2xl border border-slate-200 bg-white p-4 text-slate-300">
+                <span className="mb-4 inline-flex rounded-2xl border border-slate-200 bg-white p-4 text-slate-300 dark:border-slate-700 dark:bg-slate-900">
                   <MessageSquare size={29} />
                 </span>
-                <h2 className="text-base font-medium text-slate-600">
+                <h2 className="text-base font-medium text-slate-600 dark:text-slate-300">
                   A conversation worth your attention
                 </h2>
-                <p className="mt-2 text-xs text-slate-500">
+                <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
                   Select a ticket to see the details and send a reply.
                 </p>
               </div>
