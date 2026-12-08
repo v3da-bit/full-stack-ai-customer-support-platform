@@ -2,7 +2,7 @@
   "name": "ai-support-platform",
   "version": "1.0.0",
   "private": true,
-  "description": "Enterprise AI Customer Support Platform \u2014 Multi-tenant SaaS with RAG & LangGraph",
+  "description": "Enterprise AI Customer Support Platform \u2014 Multi-tenant SaaS with RAG",
   "author": "AI Support Platform Team",
   "license": "MIT",
   "engines": {

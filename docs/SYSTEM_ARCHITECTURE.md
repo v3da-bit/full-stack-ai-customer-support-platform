@@ -21,14 +21,14 @@
               │                     │
               │             < Threshold 0.70?
               │             ├─ YES ──> [Auto Create Ticket & Notify Agent]
-              │             └─ NO ───> [Stream AI Answer with Source Citations]
+              │             └─ NO ───> [Return AI Answer with Source Citations]
 ```
 
 ## 2. RAG & Agent Handoff Pipeline
 
 1. **Document Ingestion**:
-   - Files uploaded via `/api/v1/documents/upload` are validated, parsed, and chunked with token overlap (1000 tokens per chunk, 200 token overlap).
-   - Chunks are sent to ChromaDB / Pinecone to build vector embeddings.
+   - Files uploaded via `/api/v1/documents/upload` are validated, parsed, and chunked with overlap (default 1000 characters per chunk, 200 character overlap).
+   - Chunks are embedded with OpenAI and stored in ChromaDB.
 
 2. **Query Processing**:
    - Customer query enters `/api/v1/chats/send`.
