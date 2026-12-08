@@ -2,115 +2,148 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ── shadcn/ui CSS Variables ──────────────────────────────────────────────── */
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 210 25% 97%;
+    --foreground: 218 28% 17%;
+    --border: 215 20% 90%;
+    --input: 215 20% 90%;
+    --ring: 172 67% 30%;
+    --radius: 0.75rem;
+    --primary: 172 67% 30%;
+    --primary-foreground: 0 0% 100%;
+    --muted: 210 20% 96%;
+    --muted-foreground: 215 13% 46%;
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
-    --radius: 0.5rem;
+    --card-foreground: 218 28% 17%;
   }
-
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 48%;
-  }
-}
-
-@layer base {
   * {
     @apply border-border;
   }
-
   body {
     @apply bg-background text-foreground;
-    font-feature-settings: "rlig" 1, "calt" 1;
+    font-feature-settings:
+      "rlig" 1,
+      "calt" 1;
   }
-
-  /* Smooth scrolling */
-  html {
-    scroll-behavior: smooth;
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    -webkit-tap-highlight-color: transparent;
   }
-
-  /* Custom scrollbar */
+  button,
+  a {
+    @apply transition-colors;
+  }
+  button:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+  :focus-visible {
+    outline: 3px solid #5eead4;
+    outline-offset: 3px;
+  }
+  input:not([type="checkbox"]):not([type="file"]),
+  select,
+  textarea {
+    @apply w-full min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 shadow-sm transition placeholder:text-slate-500 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/10;
+  }
+  input[type="checkbox"] {
+    @apply h-4 w-4 shrink-0 rounded accent-teal-700;
+  }
+  textarea {
+    @apply min-h-28 resize-y;
+  }
+  input:disabled,
+  select:disabled,
+  textarea:disabled {
+    @apply bg-slate-50 text-slate-500;
+  }
+  select {
+    @apply pr-8;
+  }
+  ::selection {
+    @apply bg-teal-100 text-teal-950;
+  }
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
   }
-
-  ::-webkit-scrollbar-track {
-    @apply bg-muted;
-  }
-
   ::-webkit-scrollbar-thumb {
-    @apply bg-muted-foreground/30 rounded-full;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    @apply bg-muted-foreground/50;
+    @apply rounded-full bg-slate-300;
   }
 }
-
-/* ── Typing Indicator ─────────────────────────────────────────────────────── */
-.typing-indicator span {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: currentColor;
-  animation: typing-dot 1.4s infinite ease-in-out;
+@layer components {
+  .btn {
+    @apply inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn border-teal-700 bg-teal-700 text-white hover:border-teal-800 hover:bg-teal-800;
+  }
+  .btn-ghost {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-900;
+  }
+  .btn-danger {
+    @apply btn border-red-200 text-red-600 hover:bg-red-50;
+  }
+  .panel {
+    @apply min-w-0 rounded-xl border border-slate-200/80 bg-white shadow-[0_2px_5px_0_rgba(15,23,42,0.02)];
+  }
+  .panel-heading {
+    @apply flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4;
+  }
+  .field {
+    @apply flex min-w-0 flex-col gap-2 text-sm font-medium text-slate-700;
+  }
+  .field-help {
+    @apply text-xs font-normal leading-5 text-slate-500;
+  }
+  .eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.15em] text-slate-500;
+  }
+  .icon-tile {
+    @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700;
+  }
+  .auth-card {
+    @apply panel w-full max-w-md p-6 sm:p-8;
+  }
+  .record-row {
+    @apply flex min-w-0 flex-wrap items-center gap-4 border-b border-slate-100 px-5 py-4 last:border-b-0;
+  }
 }
-
-.typing-indicator span:nth-child(2) {
-  animation-delay: 0.2s;
+.chat-message-content {
+  overflow-wrap: anywhere;
 }
-
-.typing-indicator span:nth-child(3) {
-  animation-delay: 0.4s;
+.chat-message-content p + p {
+  margin-top: 0.75rem;
 }
-
-/* ── Prose overrides for AI chat responses ────────────────────────────────── */
+.chat-message-content ul,
+.chat-message-content ol {
+  padding-left: 1.25rem;
+  margin: 0.75rem 0;
+}
+.chat-message-content ul {
+  list-style: disc;
+}
+.chat-message-content ol {
+  list-style: decimal;
+}
 .chat-message-content pre {
-  @apply bg-muted rounded-lg p-4 overflow-x-auto text-sm my-2;
+  @apply my-3 overflow-x-auto rounded-lg bg-slate-900 p-4 text-xs text-slate-100;
 }
-
-.chat-message-content code {
-  @apply bg-muted rounded px-1.5 py-0.5 text-sm font-mono;
+.chat-message-content :not(pre) > code {
+  @apply rounded bg-slate-100 px-1 py-0.5 text-xs;
 }
-
-.chat-message-content pre code {
-  @apply bg-transparent p-0;
+.chat-message-content a {
+  @apply text-teal-700 underline;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

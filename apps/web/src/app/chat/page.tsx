@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import ReactMarkdown from "react-markdown";
+import { ArrowRight, BookOpen, Loader2, MessageSquare, Plus, Send, Sparkles } from "lucide-react";
+import { useEffect, useState, useRef } from "react";
 import { fetchApi } from "../../lib/api";
 import { useAuthStore } from "../../lib/store";
 import { Workspace, ErrorMessage } from "../../components/workspace";
@@ -23,6 +25,12 @@ export default function ChatPage(): React.ReactElement {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [ticket, setTicket] = useState("");
+  const [loadingChat, setLoadingChat] = useState(false);
+  const requestVersion = useRef(0);
+  const bottom = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    bottom.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [messages, busy]);
   useEffect(() => {
     if (user) {
       void fetchApi<{ data: Chat[] }>("/chats")
@@ -35,7 +43,9 @@ export default function ChatPage(): React.ReactElement {
     }
   }, [user]);
   async function select(next: string): Promise<void> {
+    const version = ++requestVersion.current;
     setError("");
+    setLoadingChat(!!next);
     setTicket("");
     setId(next);
     setMessages([]);
@@ -46,17 +56,26 @@ export default function ChatPage(): React.ReactElement {
       const r = await fetchApi<{ data: { messages: Message[]; ticketId: string | null } }>(
         `/chats/${next}`,
       );
-      setMessages(r.data.messages);
-      setTicket(r.data.ticketId ?? "");
+      if (requestVersion.current === version) {
+        setMessages(r.data.messages);
+        setTicket(r.data.ticketId ?? "");
+      }
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not load chat");
+      if (requestVersion.current === version) {
+        setError(e instanceof Error ? e.message : "Could not load chat");
+      }
+    } finally {
+      if (requestVersion.current === version) {
+        setLoadingChat(false);
+      }
     }
   }
   async function send(e: React.SyntheticEvent): Promise<void> {
     e.preventDefault();
-    if (!input.trim() || busy) {
+    if (!input.trim() || busy || loadingChat) {
       return;
     }
+    const sentText = input.trim();
     setBusy(true);
     setError("");
     try {
@@ -64,15 +83,15 @@ export default function ChatPage(): React.ReactElement {
         data: { chatId: string; message: Message; ticket: { id: string } | null };
       }>("/chats/send", {
         method: "POST",
-        body: JSON.stringify({ message: input, ...(id ? { chatId: id } : {}) }),
+        body: JSON.stringify({ message: sentText, ...(id ? { chatId: id } : {}) }),
       });
       setMessages((prev) => [
         ...prev,
-        { id: crypto.randomUUID(), sender: "CUSTOMER", content: input },
+        { id: crypto.randomUUID(), sender: "CUSTOMER", content: sentText },
         r.data.message,
       ]);
       if (!id) {
-        setChats((prev) => [{ id: r.data.chatId, title: input.slice(0, 80) }, ...prev]);
+        setChats((prev) => [{ id: r.data.chatId, title: sentText.slice(0, 80) }, ...prev]);
       }
       setId(r.data.chatId);
       setTicket(r.data.ticket?.id ?? "");
@@ -84,70 +103,209 @@ export default function ChatPage(): React.ReactElement {
     }
   }
   return (
-    <Workspace title="Support chat">
-      <ErrorMessage error={error} />
-      <select
-        aria-label="Conversation"
-        disabled={busy}
-        value={id}
-        onChange={(e) => {
-          void select(e.target.value);
-        }}
-        className="w-full rounded bg-slate-800 p-3"
-      >
-        <option value="">New conversation</option>
-        {chats.map((chat) => (
-          <option key={chat.id} value={chat.id}>
-            {chat.title}
-          </option>
-        ))}
-      </select>
-      <div aria-live="polite" className="space-y-4">
-        {!messages.length && (
-          <p>Ask a question about your uploaded documents, or ask for a human agent.</p>
-        )}
-        {messages.map((m) => (
-          <article
-            key={m.id}
-            className={`rounded border border-slate-700 p-4 ${m.sender === "CUSTOMER" ? "bg-slate-800" : "bg-indigo-950"}`}
-          >
-            <p className="mb-2 text-xs text-slate-400">
-              {m.sender === "CUSTOMER" ? "You" : "Support assistant"}
-            </p>
-            <p className="whitespace-pre-wrap">{m.content}</p>
-            {m.sources?.map((s, i) => (
-              <p className="mt-2 text-xs text-indigo-300" key={i}>
-                Source: {s.title} · retrieval similarity {Math.round(s.score * 100)}%
-              </p>
-            ))}
-          </article>
-        ))}
-      </div>
-      {ticket && (
-        <Link href={`/tickets?id=${ticket}`} className="block text-amber-300">
-          View the support ticket for this conversation →
-        </Link>
-      )}
-      <form
-        onSubmit={(e) => {
-          void send(e);
-        }}
-        className="flex gap-3"
-      >
-        <input
-          aria-label="Your message"
-          required
-          value={input}
-          onChange={(e) => {
-            setInput(e.target.value);
+    <Workspace
+      title="Support chat"
+      description="Helpful answers from your knowledge. A human touch when you need it."
+      actions={
+        <button
+          className="btn"
+          disabled={busy}
+          onClick={() => {
+            void select("");
           }}
-          maxLength={4000}
-          className="min-w-0 flex-1 rounded bg-slate-800 p-3"
-        />
-        <button disabled={busy} className="rounded bg-indigo-600 px-5">
-          {busy ? "Thinking…" : "Send"}
+        >
+          <Plus size={16} />
+          New conversation
         </button>
-      </form>
+      }
+    >
+      <ErrorMessage error={error} />
+      <div className="panel grid overflow-hidden xl:grid-cols-[240px_minmax(0,1fr)]">
+        <aside className="border-b border-slate-200 bg-slate-50/60 xl:border-b-0 xl:border-r">
+          <div className="flex items-center gap-2 px-5 py-5">
+            <MessageSquare size={16} className="text-slate-500" />
+            <h2 className="text-xs font-semibold">Your conversations</h2>
+          </div>
+          <div className="px-4 pb-4 xl:hidden">
+            <select
+              aria-label="Conversation"
+              value={id}
+              disabled={busy}
+              onChange={(e) => {
+                void select(e.target.value);
+              }}
+            >
+              <option value="">New conversation</option>
+              {chats.map((c) => (
+                <option value={c.id} key={c.id}>
+                  {c.title}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="hidden max-h-[600px] space-y-1 overflow-y-auto p-3 pt-0 xl:block">
+            {!chats.length && (
+              <p className="px-2 py-4 text-xs leading-5 text-slate-500">
+                Your conversations will appear here. Start with a question below.
+              </p>
+            )}
+            {chats.map((c) => (
+              <button
+                key={c.id}
+                disabled={busy}
+                onClick={() => {
+                  void select(c.id);
+                }}
+                className={`flex w-full items-center gap-2 rounded-lg p-3 text-left text-xs ${id === c.id ? "bg-white font-medium text-teal-800 shadow-sm ring-1 ring-slate-200" : "text-slate-500 hover:bg-white"}`}
+              >
+                <MessageSquare size={14} className="shrink-0" />
+                <span className="truncate">{c.title}</span>
+              </button>
+            ))}
+          </div>
+        </aside>
+        <section className="flex min-w-0 flex-col">
+          <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-4">
+            <span className="icon-tile h-9 w-9 rounded-lg">
+              <Sparkles size={18} />
+            </span>
+            <div>
+              <h2 className="text-sm font-semibold">Nexus assistant</h2>
+              <p className="mt-0.5 text-[11px] text-slate-500">
+                Grounded in your workspace knowledge
+              </p>
+            </div>
+            <span className="ml-auto hidden rounded-full bg-teal-50 px-2.5 py-1 text-[10px] font-medium text-teal-700 sm:block">
+              AI assistance
+            </span>
+          </div>
+          <div
+            aria-live="polite"
+            aria-busy={busy || loadingChat}
+            className="flex h-[320px] flex-col gap-5 overflow-y-auto p-5 sm:h-[440px] sm:p-7"
+          >
+            {loadingChat ? (
+              <div className="m-auto flex items-center gap-2 text-sm text-slate-500">
+                <Loader2 size={18} className="animate-spin" />
+                Loading conversation…
+              </div>
+            ) : !messages.length ? (
+              <div className="m-auto max-w-md text-center">
+                <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-teal-50 text-teal-700">
+                  <Sparkles size={29} />
+                </div>
+                <h2 className="text-xl font-semibold tracking-tight">How can I help you today?</h2>
+                <p className="mb-6 mt-3 text-sm leading-6 text-slate-500">
+                  Ask about your organization’s documents, explore a topic, or connect with a
+                  support agent.
+                </p>
+                <div className="flex flex-wrap justify-center gap-2">
+                  {["Help me get started", "I need a human agent"].map((prompt) => (
+                    <button
+                      key={prompt}
+                      className="btn text-xs"
+                      onClick={() => {
+                        setInput(prompt);
+                        document.getElementById("chat-input")?.focus();
+                      }}
+                    >
+                      {prompt}
+                      <ArrowRight size={13} />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              messages.map((m) => (
+                <div
+                  key={m.id}
+                  className={`flex gap-3 ${m.sender === "CUSTOMER" ? "flex-row-reverse" : ""}`}
+                >
+                  <span
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[10px] font-semibold ${m.sender === "CUSTOMER" ? "bg-slate-100 text-slate-500" : "bg-teal-50 text-teal-700"}`}
+                  >
+                    {m.sender === "CUSTOMER" ? user?.firstName[0] : <Sparkles size={14} />}
+                  </span>
+                  <article
+                    className={`max-w-[88%] rounded-xl px-4 py-3 text-sm leading-6 ${m.sender === "CUSTOMER" ? "bg-teal-700 text-white" : "border border-slate-200 bg-white text-slate-700"}`}
+                  >
+                    <p
+                      className={`mb-1 text-[10px] font-medium ${m.sender === "CUSTOMER" ? "text-teal-100" : "text-slate-500"}`}
+                    >
+                      {m.sender === "CUSTOMER" ? "You" : "Nexus assistant"}
+                    </p>
+                    {m.sender === "CUSTOMER" ? (
+                      <p className="whitespace-pre-wrap break-words">{m.content}</p>
+                    ) : (
+                      <div className="chat-message-content">
+                        <ReactMarkdown>{m.content}</ReactMarkdown>
+                      </div>
+                    )}
+                    {m.sources?.map((source, i) => (
+                      <div
+                        className="mt-3 flex items-start gap-2 border-t border-slate-100 pt-2 text-[11px] leading-5 text-teal-700"
+                        key={i}
+                      >
+                        <BookOpen size={13} className="mt-1 shrink-0" />
+                        <span className="break-all">
+                          {source.title} · {Math.round(source.score * 100)}% retrieval similarity
+                        </span>
+                      </div>
+                    ))}
+                  </article>
+                </div>
+              ))
+            )}
+            {busy && (
+              <div role="status" className="flex items-center gap-2 text-xs text-teal-700">
+                <Loader2 size={15} className="animate-spin" />
+                Looking through your knowledge base…
+              </div>
+            )}
+            <div ref={bottom} />
+          </div>
+          {ticket && (
+            <Link
+              href={`/tickets?id=${ticket}`}
+              className="mx-5 mb-3 flex items-center justify-between gap-2 rounded-lg bg-amber-50 px-4 py-3 text-xs font-medium text-amber-800"
+            >
+              View the support ticket for this conversation <ArrowRight size={14} />
+            </Link>
+          )}
+          <div className="border-t border-slate-100 p-4 sm:p-5">
+            <form
+              onSubmit={(e) => {
+                void send(e);
+              }}
+              className="flex items-center gap-3"
+            >
+              <input
+                id="chat-input"
+                aria-label="Your message"
+                placeholder="Ask a question or describe what you need…"
+                required
+                value={input}
+                disabled={busy || loadingChat}
+                onChange={(e) => {
+                  setInput(e.target.value);
+                }}
+                maxLength={4000}
+              />
+              <button
+                disabled={busy || loadingChat || !input.trim()}
+                className="btn-primary"
+                aria-label="Send"
+              >
+                {busy ? <Loader2 size={17} className="animate-spin" /> : <Send size={17} />}
+                <span className="hidden sm:inline">Send</span>
+              </button>
+            </form>
+            <p className="mt-3 text-center text-[10px] text-slate-500">
+              AI can make mistakes. Check the sources, or ask for a human.
+            </p>
+          </div>
+        </section>
+      </div>
     </Workspace>
   );
 }

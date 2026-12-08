@@ -44,12 +44,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }): React.ReactElement {
   return (
-    <html lang="en" suppressHydrationWarning className="dark">
+    <html lang="en">
       <body
-        className={`${inter.variable} ${jetbrainsMono.variable} flex min-h-screen flex-col bg-slate-950 font-sans text-slate-100 antialiased`}
+        className={`${inter.variable} ${jetbrainsMono.variable} bg-background min-h-screen font-sans text-slate-800 antialiased`}
       >
         <Navigation />
-        <main className="flex-1">{children}</main>
+        <main id="main-content" className="min-w-0 lg:ml-64">
+          {children}
+        </main>
       </body>
     </html>
   );

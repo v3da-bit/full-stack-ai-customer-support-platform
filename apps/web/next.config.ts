@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  devIndicators: false,
+  distDir: process.env.NEXT_DIST_DIR ?? ".next",
   // Turbopack for fast local dev (enabled via pnpm dev --turbopack)
 
   // Security headers

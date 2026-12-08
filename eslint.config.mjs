@@ -58,10 +58,11 @@ export default tseslint.config(
       "**/node_modules/**",
       "**/dist/**",
       "**/.next/**",
+      "**/.next-review/**",
       "**/coverage/**",
       "**/*.config.js",
       "**/*.config.mjs",
       "**/*.config.ts",
     ],
-  }
+  },
 );

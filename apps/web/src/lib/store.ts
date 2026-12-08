@@ -15,6 +15,8 @@ interface AuthState {
   restore: () => Promise<void>;
   logout: () => Promise<void>;
 }
+let restoration: Promise<void> | null = null;
+
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   ready: false,
@@ -22,22 +24,27 @@ export const useAuthStore = create<AuthState>((set) => ({
     localStorage.setItem("access_token", token);
     set({ user, ready: true });
   },
-  restore: async () => {
-    try {
-      const res = await fetchApi<{ data: { user: UserSession } }>("/auth/me");
-      set({ user: res.data.user, ready: true });
-    } catch {
+  restore: () => {
+    restoration ??= (async () => {
       try {
-        const res = await fetchApi<{
-          data: { user: UserSession; tokens: { accessToken: string } };
-        }>("/auth/refresh", { method: "POST" });
-        localStorage.setItem("access_token", res.data.tokens.accessToken);
+        const res = await fetchApi<{ data: { user: UserSession } }>("/auth/me");
         set({ user: res.data.user, ready: true });
       } catch {
-        localStorage.removeItem("access_token");
-        set({ user: null, ready: true });
+        try {
+          const res = await fetchApi<{
+            data: { user: UserSession; tokens: { accessToken: string } };
+          }>("/auth/refresh", { method: "POST" });
+          localStorage.setItem("access_token", res.data.tokens.accessToken);
+          set({ user: res.data.user, ready: true });
+        } catch {
+          localStorage.removeItem("access_token");
+          set({ user: null, ready: true });
+        }
       }
-    }
+    })().finally(() => {
+      restoration = null;
+    });
+    return restoration;
   },
   logout: async () => {
     await fetchApi("/auth/logout", { method: "POST" });

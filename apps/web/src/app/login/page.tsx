@@ -1,252 +1,189 @@
 "use client";
-
 import Link from "next/link";
-import type React from "react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  Bot,
-  Building,
-  KeyRound,
-  Mail,
-  User,
-  CheckCircle2,
-  AlertCircle,
-  ArrowRight,
-} from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Loader2, Sparkles } from "lucide-react";
 import { fetchApi } from "../../lib/api";
 import { useAuthStore, type UserSession } from "../../lib/store";
-
+import { AuthFrame } from "../../components/auth-frame";
+import { ErrorMessage } from "../../components/workspace";
 interface AuthResponse {
-  success: boolean;
-  message: string;
-  data: {
-    user: UserSession;
-    tokens: {
-      accessToken: string;
-      refreshToken: string;
-    };
-  };
+  data: { user: UserSession; tokens: { accessToken: string } };
 }
-
 export default function LoginPage(): React.ReactElement {
   const router = useRouter();
   const setAuth = useAuthStore((state) => state.setAuth);
-
   const [isRegister, setIsRegister] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
-
-  // Form states
+  const [error, setError] = useState("");
+  const [visible, setVisible] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [organizationName, setOrganizationName] = useState("");
-
-  const handleSubmit = (e: React.SyntheticEvent): void => {
+  async function submit(e: React.SyntheticEvent): Promise<void> {
     e.preventDefault();
     setLoading(true);
-    setError(null);
-    setSuccess(null);
-
-    const performAuth = async (): Promise<void> => {
-      try {
-        if (isRegister) {
-          const res = await fetchApi<AuthResponse>("/auth/register", {
-            method: "POST",
-            body: JSON.stringify({ email, password, firstName, lastName, organizationName }),
-          });
-          setAuth(res.data.user, res.data.tokens.accessToken);
-          setSuccess("Organization registered successfully!");
-          setTimeout(() => {
-            router.push("/chat");
-          }, 1000);
-        } else {
-          const res = await fetchApi<AuthResponse>("/auth/login", {
-            method: "POST",
-            body: JSON.stringify({ email, password }),
-          });
-          setAuth(res.data.user, res.data.tokens.accessToken);
-          setSuccess("Authenticated successfully!");
-          setTimeout(() => {
-            router.push("/chat");
-          }, 800);
-        }
-      } catch (err: unknown) {
-        setError(err instanceof Error ? err.message : "Authentication failed");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    void performAuth();
-  };
-
+    setError("");
+    try {
+      const res = await fetchApi<AuthResponse>(isRegister ? "/auth/register" : "/auth/login", {
+        method: "POST",
+        body: JSON.stringify(
+          isRegister
+            ? { email, password, firstName, lastName, organizationName }
+            : { email, password },
+        ),
+      });
+      setAuth(res.data.user, res.data.tokens.accessToken);
+      router.push("/");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Unable to sign in. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
   return (
-    <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center p-4">
-      <div className="w-full max-w-md space-y-6 rounded-2xl border border-slate-800 bg-slate-900/80 p-8 shadow-2xl backdrop-blur-xl">
-        <div className="space-y-2 text-center">
-          <Link href="/reset-password">Forgot your password?</Link>
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-indigo-500/30 bg-indigo-600/20 text-indigo-400">
-            <Bot className="h-6 w-6" />
-          </div>
-          <h1 className="text-2xl font-bold text-white">
-            {isRegister ? "Register Organization" : "Welcome Back"}
-          </h1>
-          <p className="text-sm text-slate-400">
-            {isRegister
-              ? "Create your SaaS multi-tenant workspace & admin account"
-              : "Sign in to access your AI Support Dashboard"}
-          </p>
-        </div>
-
-        {error && (
-          <div className="flex items-center space-x-2 rounded-lg border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-400">
-            <AlertCircle className="h-4 w-4 shrink-0" />
-            <span>{error}</span>
-          </div>
-        )}
-
-        {success && (
-          <div className="flex items-center space-x-2 rounded-lg border border-emerald-500/20 bg-emerald-500/10 p-3 text-sm text-emerald-400">
-            <CheckCircle2 className="h-4 w-4 shrink-0" />
-            <span>{success}</span>
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {isRegister && (
-            <>
-              <div>
-                <label
-                  htmlFor="organizationName"
-                  className="block text-xs font-semibold text-slate-300"
-                >
-                  Organization Name
-                </label>
-                <div className="relative mt-1">
-                  <Building className="absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
+    <AuthFrame>
+      <section className="auth-card">
+        <span className="icon-tile mb-5 h-10 w-10">
+          <Sparkles size={20} />
+        </span>
+        <h1 className="text-2xl font-semibold tracking-tight">
+          {isRegister ? "A fresh start for your team" : "Welcome back"}
+        </h1>
+        <p className="mb-6 mt-2 text-sm leading-6 text-slate-500">
+          {isRegister
+            ? "Create a workspace and make great support a team effort."
+            : "Sign in to pick up where you left off."}
+        </p>
+        <ErrorMessage error={error} />
+        <form
+          onSubmit={(e) => {
+            void submit(e);
+          }}
+          className="mt-5 space-y-4"
+        >
+          <fieldset disabled={loading} className="space-y-4">
+            {isRegister && (
+              <>
+                <label className="field">
+                  Organization name
                   <input
-                    type="text"
+                    autoComplete="organization"
                     required
-                    id="organizationName"
+                    minLength={2}
                     value={organizationName}
                     onChange={(e) => {
                       setOrganizationName(e.target.value);
                     }}
                     placeholder="Acme Inc."
-                    className="w-full rounded-lg border border-slate-800 bg-slate-950/60 py-2 pl-9 pr-3 text-sm text-white focus:border-indigo-500 focus:outline-none"
                   />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label htmlFor="firstName" className="block text-xs font-semibold text-slate-300">
-                    First Name
-                  </label>
-                  <div className="relative mt-1">
-                    <User className="absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
+                </label>
+                <div className="grid grid-cols-2 gap-3">
+                  <label className="field">
+                    First name
                     <input
-                      type="text"
+                      autoComplete="given-name"
                       required
-                      id="firstName"
                       value={firstName}
                       onChange={(e) => {
                         setFirstName(e.target.value);
                       }}
                       placeholder="Jane"
-                      className="w-full rounded-lg border border-slate-800 bg-slate-950/60 py-2 pl-9 pr-3 text-sm text-white focus:border-indigo-500 focus:outline-none"
                     />
-                  </div>
-                </div>
-                <div>
-                  <label htmlFor="lastName" className="block text-xs font-semibold text-slate-300">
-                    Last Name
                   </label>
-                  <input
-                    type="text"
-                    required
-                    id="lastName"
-                    value={lastName}
-                    onChange={(e) => {
-                      setLastName(e.target.value);
-                    }}
-                    placeholder="Doe"
-                    className="w-full rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
-                  />
+                  <label className="field">
+                    Last name
+                    <input
+                      autoComplete="family-name"
+                      required
+                      value={lastName}
+                      onChange={(e) => {
+                        setLastName(e.target.value);
+                      }}
+                      placeholder="Doe"
+                    />
+                  </label>
                 </div>
-              </div>
-            </>
-          )}
-
-          <div>
-            <label htmlFor="email" className="block text-xs font-semibold text-slate-300">
-              Email Address
-            </label>
-            <div className="relative mt-1">
-              <Mail className="absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
+              </>
+            )}
+            <label className="field">
+              Email address
               <input
                 type="email"
+                autoComplete="email"
                 required
-                id="email"
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value);
                 }}
-                placeholder="name@company.com"
-                className="w-full rounded-lg border border-slate-800 bg-slate-950/60 py-2 pl-9 pr-3 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                placeholder="you@company.com"
               />
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="password" className="block text-xs font-semibold text-slate-300">
-              Password
             </label>
-            <div className="relative mt-1">
-              <KeyRound className="absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
-              <input
-                type="password"
-                required
-                id="password"
-                value={password}
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                }}
-                placeholder="••••••••"
-                className="w-full rounded-lg border border-slate-800 bg-slate-950/60 py-2 pl-9 pr-3 text-sm text-white focus:border-indigo-500 focus:outline-none"
-              />
+            <div>
+              <div className="mb-2 flex items-center justify-between">
+                <label htmlFor="password" className="text-sm font-medium">
+                  Password
+                </label>
+                {!isRegister && (
+                  <Link
+                    href="/reset-password"
+                    className="text-xs font-medium text-teal-700 hover:underline"
+                  >
+                    Forgot password?
+                  </Link>
+                )}
+              </div>
+              <div className="relative">
+                <input
+                  id="password"
+                  type={visible ? "text" : "password"}
+                  autoComplete={isRegister ? "new-password" : "current-password"}
+                  minLength={isRegister ? 8 : undefined}
+                  maxLength={72}
+                  required
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                  }}
+                  placeholder={isRegister ? "At least 8 characters" : "Enter your password"}
+                  style={{ paddingRight: 44 }}
+                />
+                <button
+                  type="button"
+                  aria-label={visible ? "Hide password" : "Show password"}
+                  aria-pressed={visible}
+                  className="absolute right-2 top-1.5 rounded p-1.5 text-slate-500 hover:text-slate-600"
+                  onClick={() => {
+                    setVisible(!visible);
+                  }}
+                >
+                  {visible ? <EyeOff size={17} /> : <Eye size={17} />}
+                </button>
+              </div>
             </div>
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="flex w-full items-center justify-center space-x-2 rounded-lg bg-indigo-600 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:opacity-50"
-          >
-            <span>
-              {loading ? "Processing..." : isRegister ? "Create Organization" : "Sign In"}
-            </span>
-            <ArrowRight className="h-4 w-4" />
-          </button>
+            <button type="submit" disabled={loading} className="btn-primary w-full">
+              {loading ? <Loader2 size={16} className="animate-spin" /> : null}
+              {loading ? "Please wait…" : isRegister ? "Create workspace" : "Sign in"}
+              {!loading && <ArrowRight size={16} />}
+            </button>
+          </fieldset>
         </form>
-
-        <div className="border-t border-slate-800 pt-4 text-center">
+        <div className="mt-6 border-t border-slate-100 pt-5 text-center text-xs text-slate-500">
+          {isRegister ? "Already have an account? " : "New to NexusAI? "}
           <button
+            disabled={loading}
             onClick={() => {
               setIsRegister(!isRegister);
+              setError("");
             }}
-            className="text-xs text-indigo-400 hover:underline"
+            className="font-semibold text-teal-700 hover:underline"
           >
-            {isRegister
-              ? "Already have an account? Sign In"
-              : "Need an enterprise workspace? Register Organization"}
+            {isRegister ? "Sign in" : "Create a workspace"}
           </button>
         </div>
-      </div>
-    </div>
+      </section>
+    </AuthFrame>
   );
 }
