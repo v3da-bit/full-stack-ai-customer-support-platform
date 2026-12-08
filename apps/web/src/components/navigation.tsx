@@ -8,6 +8,7 @@ import {
   BookOpen,
   ChevronRight,
   LayoutDashboard,
+  Loader2,
   LifeBuoy,
   LogOut,
   Menu,
@@ -95,9 +96,17 @@ export function Navigation(): React.ReactElement {
     ...(user ? [{ href: "/notifications", label: "Notifications", icon: Bell }] : []),
     ...(admin ? [{ href: "/settings", label: "Workspace settings", icon: Settings2 }] : []),
   ];
-  const current =
-    links.find((link) => link.href === pathname)?.label ??
-    (pathname === "/login" ? "Welcome back" : "Account recovery");
+  const pageTitles: Record<string, string> = {
+    "/": "Overview",
+    "/chat": "Support chat",
+    "/tickets": "Support tickets",
+    "/knowledge": "Knowledge base",
+    "/notifications": "Notifications",
+    "/settings": "Workspace settings",
+    "/login": "Welcome back",
+    "/reset-password": "Account recovery",
+  };
+  const current = pageTitles[pathname] ?? "Workspace";
   async function signOut(): Promise<void> {
     setSigningOut(true);
     setError("");
@@ -169,7 +178,9 @@ export function Navigation(): React.ReactElement {
               {user ? `${user.firstName}'s workspace` : "Your support workspace"}
             </p>
             <p className="text-xs capitalize text-slate-500">
-              {user?.role.toLowerCase().replaceAll("_", " ") ?? "Let's get started"}
+              {!ready
+                ? "Loading workspace…"
+                : (user?.role.toLowerCase().replaceAll("_", " ") ?? "Let's get started")}
             </p>
           </div>
         </div>
@@ -210,7 +221,12 @@ export function Navigation(): React.ReactElement {
           </Link>
         </div>
         <div className="border-t border-slate-100 p-4">
-          {ready && user ? (
+          {!ready ? (
+            <div role="status" className="flex h-10 items-center gap-3 text-xs text-slate-500">
+              <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+              Restoring your session…
+            </div>
+          ) : user ? (
             <div className="flex items-center gap-3">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-100 text-xs font-semibold text-amber-800">
                 {user.firstName[0]}
