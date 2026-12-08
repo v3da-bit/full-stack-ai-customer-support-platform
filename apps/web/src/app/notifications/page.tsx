@@ -55,7 +55,7 @@ export default function NotificationsPage(): React.ReactElement {
       title="Notifications"
       description="The updates that matter, all in one place."
       actions={
-        <span className="rounded-full border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-medium text-teal-700">
+        <span className="rounded-full border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-medium text-teal-700 dark:border-teal-800 dark:bg-teal-950 dark:text-teal-300">
           {items.filter((item) => !item.isRead).length} unread
         </span>
       }
@@ -74,10 +74,10 @@ export default function NotificationsPage(): React.ReactElement {
           {items.map((item) => (
             <article
               key={item.id}
-              className={`flex items-start gap-4 border-b border-slate-100 p-5 last:border-0 ${item.isRead ? "" : "bg-teal-50/30"}`}
+              className={`flex items-start gap-4 border-b border-slate-100 p-5 last:border-0 dark:border-slate-800 ${item.isRead ? "" : "bg-teal-50/30 dark:bg-teal-950/30"}`}
             >
               <span
-                className={`mt-1 rounded-xl p-2.5 ${item.isRead ? "bg-slate-100 text-slate-500" : "bg-teal-100/70 text-teal-700"}`}
+                className={`mt-1 rounded-xl p-2.5 ${item.isRead ? "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400" : "bg-teal-100/70 text-teal-700 dark:bg-teal-950/70 dark:text-teal-300"}`}
               >
                 <Bell size={18} />
               </span>
@@ -88,12 +88,14 @@ export default function NotificationsPage(): React.ReactElement {
                     <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-teal-600" />
                   )}
                 </h2>
-                <p className="mt-2 break-words text-sm leading-6 text-slate-500">{item.message}</p>
+                <p className="mt-2 break-words text-sm leading-6 text-slate-500 dark:text-slate-400">
+                  {item.message}
+                </p>
                 <div className="mt-3 flex flex-wrap gap-3">
                   {item.link?.startsWith("/") && !item.link.startsWith("//") && (
                     <Link
                       href={item.link}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 dark:text-teal-300"
                     >
                       Open ticket
                       <ArrowUpRight size={13} />
@@ -102,7 +104,7 @@ export default function NotificationsPage(): React.ReactElement {
                   {!item.isRead && (
                     <button
                       disabled={marking === item.id}
-                      className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-700"
+                      className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
                       onClick={() => {
                         void markRead(item.id);
                       }}
