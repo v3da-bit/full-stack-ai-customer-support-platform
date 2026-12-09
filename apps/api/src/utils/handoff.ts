@@ -13,3 +13,6 @@ const request = new RegExp(
 
 // ponytail: English phrase matching; classify intent with the model if real requests slip through.
 export const asksForHuman = (message: string): boolean => request.test(message.trim());
+
+export const asksForManager = (message: string): boolean =>
+  /\b(manager|supervisor)\b/i.test(message);

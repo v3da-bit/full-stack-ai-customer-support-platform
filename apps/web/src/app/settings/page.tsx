@@ -65,7 +65,7 @@ export default function SettingsPage(): React.ReactElement {
       admin
     >
       <div
-        className="flex gap-1 border-b border-slate-200"
+        className="flex gap-1 border-b border-slate-200 dark:border-slate-700"
         role="tablist"
         aria-label="Workspace settings"
         onKeyDown={(e) => {
@@ -85,7 +85,7 @@ export default function SettingsPage(): React.ReactElement {
           tabIndex={tab === "ai" ? 0 : -1}
           aria-selected={tab === "ai"}
           aria-controls="ai-panel"
-          className={`flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium ${tab === "ai" ? "border-teal-700 text-teal-800" : "border-transparent text-slate-500"}`}
+          className={`flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium ${tab === "ai" ? "border-teal-700 text-teal-800 dark:text-teal-300" : "border-transparent text-slate-500 dark:text-slate-400"}`}
           onClick={() => {
             setTab("ai");
             setMessage("");
@@ -100,7 +100,7 @@ export default function SettingsPage(): React.ReactElement {
           tabIndex={tab === "team" ? 0 : -1}
           aria-selected={tab === "team"}
           aria-controls="team-panel"
-          className={`flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium ${tab === "team" ? "border-teal-700 text-teal-800" : "border-transparent text-slate-500"}`}
+          className={`flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium ${tab === "team" ? "border-teal-700 text-teal-800 dark:text-teal-300" : "border-transparent text-slate-500 dark:text-slate-400"}`}
           onClick={() => {
             setTab("team");
             setMessage("");
@@ -114,7 +114,7 @@ export default function SettingsPage(): React.ReactElement {
       {message && (
         <p
           role="status"
-          className="flex items-center gap-2 rounded-lg border border-teal-200 bg-teal-50 p-3 text-sm text-teal-800"
+          className="flex items-center gap-2 rounded-lg border border-teal-200 bg-teal-50 p-3 text-sm text-teal-800 dark:border-teal-800 dark:bg-teal-950 dark:text-teal-300"
         >
           <Check size={17} />
           {message}
@@ -143,7 +143,7 @@ export default function SettingsPage(): React.ReactElement {
               <div className="panel-heading">
                 <div>
                   <h2 className="text-sm font-semibold">Your assistant, your approach</h2>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                     Fine-tune how your assistant responds.
                   </p>
                 </div>
@@ -226,7 +226,7 @@ export default function SettingsPage(): React.ReactElement {
                     Describe your tone and how you’d like customers to be helped.
                   </span>
                 </label>
-                <label className="flex items-start gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4">
+                <label className="flex items-start gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
                   <input
                     type="checkbox"
                     className="mt-0.5"
@@ -239,12 +239,12 @@ export default function SettingsPage(): React.ReactElement {
                     <span className="block text-sm font-medium">
                       Automatically hand off unanswered questions
                     </span>
-                    <span className="mt-1 block text-xs leading-5 text-slate-500">
+                    <span className="mt-1 block text-xs leading-5 text-slate-500 dark:text-slate-400">
                       Create a ticket when the assistant needs your team’s expertise.
                     </span>
                   </span>
                 </label>
-                <div className="flex justify-end border-t border-slate-100 pt-5">
+                <div className="flex justify-end border-t border-slate-100 pt-5 dark:border-slate-800">
                   <button disabled={busy} className="btn-primary">
                     {busy ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}
                     Save AI settings
@@ -255,14 +255,16 @@ export default function SettingsPage(): React.ReactElement {
           ) : (
             !error && <LoadingState label="Loading assistant settings…" />
           )}
-          <aside className="rounded-xl border border-teal-100 bg-teal-50/70 p-5">
-            <ShieldCheck size={23} className="mb-4 text-teal-700" />
-            <h2 className="text-sm font-semibold text-teal-900">Helpful by design</h2>
-            <p className="mt-2 text-xs leading-6 text-teal-800/75">
+          <aside className="rounded-xl border border-teal-100 bg-teal-50/70 p-5 dark:border-teal-800 dark:bg-teal-950/70">
+            <ShieldCheck size={23} className="mb-4 text-teal-700 dark:text-teal-300" />
+            <h2 className="text-sm font-semibold text-teal-900 dark:text-teal-300">
+              Helpful by design
+            </h2>
+            <p className="mt-2 text-xs leading-6 text-teal-800/75 dark:text-teal-200/90">
               Your assistant answers from your organization’s knowledge. When it can’t find a
               reliable answer, your team can step in.
             </p>
-            <p className="mt-3 text-xs leading-6 text-teal-800/75">
+            <p className="mt-3 text-xs leading-6 text-teal-800/75 dark:text-teal-200/90">
               Customers can always ask for a human, even when automatic handoff is turned off.
             </p>
           </aside>
@@ -289,11 +291,11 @@ export default function SettingsPage(): React.ReactElement {
             <div className="panel-heading">
               <div>
                 <h2 className="text-sm font-semibold">Bring someone on board</h2>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                   Add a team member or customer to your workspace.
                 </p>
               </div>
-              <Users size={19} className="text-slate-500" />
+              <Users size={19} className="text-slate-500 dark:text-slate-400" />
             </div>
             <fieldset disabled={busy} className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
               <label className="field">
@@ -343,14 +345,14 @@ export default function SettingsPage(): React.ReactElement {
             <div className="panel-heading">
               <h2 className="text-sm font-semibold">
                 Workspace members{" "}
-                <span className="ml-2 rounded bg-slate-100 px-2 py-1 text-xs text-slate-500">
+                <span className="ml-2 rounded bg-slate-100 px-2 py-1 text-xs text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                   {members.length}
                 </span>
               </h2>
             </div>
             {members.map((m) => (
               <div key={m.id} className="record-row">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-medium text-slate-500">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                   {m.firstName[0]}
                   {m.lastName[0]}
                 </span>
@@ -358,19 +360,23 @@ export default function SettingsPage(): React.ReactElement {
                   <p className="text-sm font-medium">
                     {m.firstName} {m.lastName}
                     {m.id === user?.id && (
-                      <span className="ml-2 text-xs font-normal text-slate-500">(you)</span>
+                      <span className="ml-2 text-xs font-normal text-slate-500 dark:text-slate-400">
+                        (you)
+                      </span>
                     )}
                   </p>
-                  <p className="mt-1 break-all text-xs text-slate-500">{m.email}</p>
+                  <p className="mt-1 break-all text-xs text-slate-500 dark:text-slate-400">
+                    {m.email}
+                  </p>
                 </div>
-                <span className="text-xs capitalize text-slate-500">
+                <span className="text-xs capitalize text-slate-500 dark:text-slate-400">
                   {m.role.toLowerCase().replaceAll("_", " ")}
                 </span>
                 <StatusBadge status={m.isActive ? "ACTIVE" : "DISABLED"} />
                 {m.id !== user?.id && (
                   <button
                     disabled={busy}
-                    className={`btn-ghost text-xs ${m.isActive ? "text-red-600 hover:bg-red-50" : "text-teal-700"}`}
+                    className={`btn-ghost text-xs ${m.isActive ? "text-red-600 hover:bg-red-50 dark:text-red-300 dark:hover:bg-red-950" : "text-teal-700 dark:text-teal-300"}`}
                     onClick={() => {
                       void perform(async () => {
                         await fetchApi(`/workspace/members/${m.id}`, {

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import { themeScript } from "../lib/theme";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -44,9 +45,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }): React.ReactElement {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body
-        className={`${inter.variable} ${jetbrainsMono.variable} bg-background min-h-screen font-sans text-slate-800 antialiased`}
+        className={`${inter.variable} ${jetbrainsMono.variable} bg-background min-h-screen font-sans text-slate-800 antialiased dark:text-slate-100`}
       >
         <Navigation />
         <main id="main-content" className="min-w-0 lg:ml-64">

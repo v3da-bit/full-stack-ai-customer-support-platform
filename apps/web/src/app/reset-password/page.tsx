@@ -44,7 +44,7 @@ export default function ResetPasswordPage(): React.ReactElement {
         <h1 className="text-2xl font-semibold tracking-tight">
           {token ? "Choose a new password" : "Let’s get you back in"}
         </h1>
-        <p className="mb-6 mt-2 text-sm leading-6 text-slate-500">
+        <p className="mb-6 mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">
           {token
             ? "Make it memorable for you, and hard to guess for anyone else."
             : "Enter your account email and we’ll send a password reset link."}
@@ -53,7 +53,7 @@ export default function ResetPasswordPage(): React.ReactElement {
         {message ? (
           <div
             role="status"
-            className="flex items-start gap-3 rounded-lg border border-teal-200 bg-teal-50 p-4 text-sm leading-6 text-teal-800"
+            className="flex items-start gap-3 rounded-lg border border-teal-200 bg-teal-50 p-4 text-sm leading-6 text-teal-800 dark:border-teal-800 dark:bg-teal-950 dark:text-teal-300"
           >
             <CheckCircle2 size={20} className="mt-1 shrink-0" />
             {message}
@@ -104,7 +104,7 @@ export default function ResetPasswordPage(): React.ReactElement {
         )}
         <Link
           href="/login"
-          className="mt-6 flex items-center justify-center gap-2 text-xs font-medium text-slate-500 hover:text-teal-700"
+          className="mt-6 flex items-center justify-center gap-2 text-xs font-medium text-slate-500 hover:text-teal-700 dark:text-slate-400 dark:hover:text-teal-300"
         >
           <ArrowLeft size={14} />
           Back to sign in
